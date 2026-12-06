@@ -94,7 +94,7 @@ pub fn discover_heuristic_miner(
                 "Log loaded and analyzed"
             );
             Ok(log.clone())
-        },
+        }
         Some(_) => Err(crate::error::js_val("Object is not an EventLog")),
         None => Err(crate::error::js_val("EventLog not found")),
     })?;

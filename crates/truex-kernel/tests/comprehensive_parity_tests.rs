@@ -287,8 +287,14 @@ fn test_log_statistics_parity() {
         .map(|v| v.as_str().unwrap().to_string())
         .collect();
 
-    assert_eq!(truex_kernel_num_cases, pm4py_num_cases, "Case count mismatch");
-    assert_eq!(truex_kernel_num_events, pm4py_num_events, "Event count mismatch");
+    assert_eq!(
+        truex_kernel_num_cases, pm4py_num_cases,
+        "Case count mismatch"
+    );
+    assert_eq!(
+        truex_kernel_num_events, pm4py_num_events,
+        "Event count mismatch"
+    );
 
     let mut truex_kernel_activities_sorted = truex_kernel_activities.clone();
     let mut pm4py_activities_sorted = pm4py_activities.clone();

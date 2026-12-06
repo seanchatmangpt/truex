@@ -1,7 +1,7 @@
+use crate::event_log::AttributeValue;
 use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
-use crate::event_log::AttributeValue;
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct OCEL {

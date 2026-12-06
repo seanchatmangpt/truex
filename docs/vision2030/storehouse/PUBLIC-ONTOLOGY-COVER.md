@@ -32,7 +32,9 @@ Our schema approach follows strict mapping patterns to prevent collisions while 
 
 ## 3. Implementation: Storehouse SHACL Shapes
 
-To guarantee the structural integrity of the Ark, we validate all incoming state mutations against SHACL shapes before admitting them to the ledger.
+To guarantee the structural integrity of the Ark, we validate all incoming state mutations against SHACL shapes before admitting them to the ledger. Shape presentation and form binding reuse the W3C **SHACL UI** vocabulary (`shui:`, `http://www.w3.org/ns/shacl-ui/`) alongside core SHACL — never a private UI schema.
+
+**Crystallized Control Surfaces (CCS)** — the Zero-HITL mobile UI loop — are likewise public-NS-only: Sight Glass viewers bind `shui:viewer` / `shui:propertyRole`; the Human Circuit Breaker binds `shui:editor`; progressive disclosure nests via `shui:parentGroup` on `sh:PropertyGroup`. No Storehouse- or pack-private UI namespace is admitted.
 
 **Example: The Storehouse Unit Shape**
 ```turtle

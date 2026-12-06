@@ -2484,6 +2484,7 @@ dependencies = [
  "tracing-subscriber",
  "truex-kernel-algos",
  "truex-kernel-cognition",
+ "truex-kernel-gate",
  "truex-kernel-macros",
  "truex-kernel-types",
  "uuid",
@@ -2548,6 +2549,16 @@ dependencies = [
  "smallvec",
  "trybuild",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "truex-kernel-gate"
+version = "26.5.25-CONVERGED"
+dependencies = [
+ "blake3",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

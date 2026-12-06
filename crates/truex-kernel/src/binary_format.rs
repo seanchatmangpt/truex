@@ -506,7 +506,9 @@ impl<'a> BinaryLogView<'a> {
         if offset + 8 > self.data.len() {
             return Err("Out of bounds read".to_string());
         }
-        Ok(u64::from_le_bytes(self.data[offset..offset + 8].try_into().unwrap()))
+        Ok(u64::from_le_bytes(
+            self.data[offset..offset + 8].try_into().unwrap(),
+        ))
     }
 
     /// Convert to an `OwnedColumnarLog` compatible with the cache layer.
@@ -676,7 +678,8 @@ pub fn write_pm4bin(xes_content: &str) -> Result<Vec<u8>, JsValue> {
 /// default timestamp key.
 #[wasm_bindgen]
 pub fn read_pm4bin(bytes: &[u8]) -> Result<String, JsValue> {
-    let view = BinaryLogView::from_bytes(bytes).map_err(|e| crate::error::js_val(&e.to_string()))?;
+    let view =
+        BinaryLogView::from_bytes(bytes).map_err(|e| crate::error::js_val(&e.to_string()))?;
 
     let log = view
         .to_event_log("concept:name", "time:timestamp")
@@ -713,7 +716,8 @@ pub fn pm4bin_info(bytes: &[u8]) -> Result<String, JsValue> {
         )));
     }
 
-    let header = BinaryHeader::from_bytes(bytes).map_err(|e| crate::error::js_val(&e.to_string()))?;
+    let header =
+        BinaryHeader::from_bytes(bytes).map_err(|e| crate::error::js_val(&e.to_string()))?;
 
     let info = json!({
         "version": header.version,

@@ -1,5 +1,5 @@
-use truex_kernel_types::*;
 use std::collections::HashMap;
+use truex_kernel_types::*;
 
 /// Heuristic Miner - discovers DFG based on activity frequencies and directly-follows relationships
 /// Time complexity: O(n + m) where n = events, m = edges

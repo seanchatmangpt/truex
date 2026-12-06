@@ -68,7 +68,6 @@ impl Default for DFG {
     }
 }
 
-
 use crate::dense_kernel::{fnv1a_64, DenseIndex, NodeKind, PackedKeyTable};
 use std::hash::{Hash, Hasher};
 
@@ -603,6 +602,4 @@ mod tests_petri {
         let dfg = DFG::new();
         assert!(dfg.is_empty());
     }
-
 }
-

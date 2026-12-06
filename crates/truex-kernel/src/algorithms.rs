@@ -462,7 +462,7 @@ pub fn discover_alpha_plus_plus(
                 "Log loaded and analyzed"
             );
             alpha_plus_plus_inner(log, activity_key, min_support)
-        },
+        }
         Some(_) => Err(wasm_err(codes::INVALID_INPUT, "Object is not an EventLog")),
         None => Err(wasm_err(
             codes::INVALID_HANDLE,
@@ -542,7 +542,11 @@ pub fn discover_dfg_filtered_from_log(
     let all_relations = log.get_directly_follows(activity_key);
     for (from, to, freq) in all_relations {
         if freq >= min_frequency {
-            dfg.edges.push(DirectlyFollowsRelation { from, to, frequency: freq });
+            dfg.edges.push(DirectlyFollowsRelation {
+                from,
+                to,
+                frequency: freq,
+            });
         }
     }
 

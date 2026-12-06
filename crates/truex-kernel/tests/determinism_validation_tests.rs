@@ -27,7 +27,9 @@ use truex_kernel::reinforcement::{
     Agent, DoubleQLearning, ExpectedSARSAAgent, QLearning, ReinforceAgent, SARSAAgent,
     WorkflowAction, WorkflowState,
 };
-use truex_kernel::rl_orchestrator::{compute_health_state, compute_reward, AgentType, RlOrchestrator};
+use truex_kernel::rl_orchestrator::{
+    compute_health_state, compute_reward, AgentType, RlOrchestrator,
+};
 use truex_kernel::RlState;
 
 // ---------------------------------------------------------------------------

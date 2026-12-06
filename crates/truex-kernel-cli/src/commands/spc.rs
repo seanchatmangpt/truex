@@ -1,8 +1,8 @@
 use anyhow::Result;
 use clap::{Args, Subcommand};
 use colored::*;
-use truex_kernel_cli::io::{Io, Table};
 use truex_kernel::SPC_HISTORY;
+use truex_kernel_cli::io::{Io, Table};
 
 #[derive(Args, Debug)]
 pub struct SpcArgs {

@@ -1,4 +1,3 @@
-
 #![doc = "Binary data structures for truex_kernel process mining platform."]
 #![doc = ""]
 #![doc = "This crate defines the canonical types that all functions pass around:"]
@@ -7,32 +6,34 @@
 #![doc = "- Conformance results (ConformanceResult, TokenReplayResult)"]
 #![doc = "- Provenance and hashing (ProvenanceChain, BLAKE3 operations)"]
 
+pub mod choice_graph;
 pub mod conformance;
+pub mod dense_kernel;
 pub mod error;
 pub mod event_log;
 pub mod hash;
 pub mod hook_lifecycle;
+pub mod import;
+pub mod mask;
 pub mod models;
 pub mod ocel;
-pub mod provenance;
-pub mod dense_kernel;
-pub mod mask;
 pub mod powl8_op;
-pub mod choice_graph;
-pub mod import;
+pub mod provenance;
 
 // Re-exports for convenience
+pub use choice_graph::{ChoiceGraph, ChoiceGraphError, ChoiceGraphNode};
 pub use conformance::{ConformanceResult, TokenReplayResult};
 pub use error::{Error, Result};
-pub use event_log::{AttributeValue, Attributes, Event, EventLog, Trace, Attribute, XESEditableAttribute};
+pub use event_log::{
+    Attribute, AttributeValue, Attributes, Event, EventLog, Trace, XESEditableAttribute,
+};
 pub use hash::Blake3Hash;
+pub use hook_lifecycle::HookOutcome;
 pub use models::{
-    DFGEdge, DFGNode, DeclareConstraint, DeclareModel, PetriNet, Arc, Place,
-    Transition, FlatIncidenceMatrix, DFG,
+    Arc, DFGEdge, DFGNode, DeclareConstraint, DeclareModel, FlatIncidenceMatrix, PetriNet, Place,
+    Transition, DFG,
 };
 pub use ocel::{OCELEvent, OCELObject, OCEL};
 pub use provenance::ProvenanceChain;
-pub use choice_graph::{ChoiceGraph, ChoiceGraphNode, ChoiceGraphError};
-pub use hook_lifecycle::HookOutcome;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

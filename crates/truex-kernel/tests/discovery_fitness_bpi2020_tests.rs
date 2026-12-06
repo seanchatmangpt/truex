@@ -24,10 +24,10 @@ use std::collections::HashMap;
 use std::fs;
 use std::sync::Mutex;
 
-use truex_kernel::conformance::token_replay_pure;
-use truex_kernel::ilp_discovery::discover_ilp_petri_net_from_log;
 use truex_kernel::advanced_algorithms::discover_heuristic_miner_from_log;
+use truex_kernel::conformance::token_replay_pure;
 use truex_kernel::genetic_discovery::discover_genetic_algorithm_from_log;
+use truex_kernel::ilp_discovery::discover_ilp_petri_net_from_log;
 use truex_kernel::models::{AttributeValue, Event, EventLog, PetriNet, Trace};
 
 // ---------------------------------------------------------------------------
@@ -124,10 +124,11 @@ fn parse_xes(content: &str) -> EventLog {
 
         // <string key="..." value="..."/>
         if trimmed.starts_with("<string") {
-            if let (Some(k), Some(v)) = (extract_attr(trimmed, "key"), extract_attr(trimmed, "value")) {
+            if let (Some(k), Some(v)) =
+                (extract_attr(trimmed, "key"), extract_attr(trimmed, "value"))
+            {
                 if let Some(ref mut ev) = current_event {
-                    ev.attributes
-                        .insert(k, AttributeValue::String(v));
+                    ev.attributes.insert(k, AttributeValue::String(v));
                 } else if let Some(ref mut t) = current_trace {
                     t.attributes.insert(k, AttributeValue::String(v));
                 }
@@ -169,7 +170,11 @@ fn evaluate_fitness_from_petri(log: &EventLog, model: &PetriNet, activity_key: &
 
 /// Evaluate fitness of an EventLog against a DFG edge set.
 /// Fitness = average ratio of directly-follows pairs in each trace that appear in the DFG.
-fn evaluate_fitness_from_dfg(log: &EventLog, dfg: &truex_kernel::models::DirectlyFollowsGraph, activity_key: &str) -> f64 {
+fn evaluate_fitness_from_dfg(
+    log: &EventLog,
+    dfg: &truex_kernel::models::DirectlyFollowsGraph,
+    activity_key: &str,
+) -> f64 {
     use std::collections::HashSet;
 
     // Build edge set from DFG
@@ -218,7 +223,6 @@ fn evaluate_fitness_from_dfg(log: &EventLog, dfg: &truex_kernel::models::Directl
     total_fitness / log.traces.len() as f64
 }
 
-
 // ---------------------------------------------------------------------------
 // Discovery Algorithm Tests
 // ---------------------------------------------------------------------------
@@ -227,7 +231,9 @@ fn evaluate_fitness_from_dfg(log: &EventLog, dfg: &truex_kernel::models::Directl
 
 #[test]
 fn test_discovery_dfg_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // DFG doesn't directly fit into PetriNet token-replay framework
     // Skip for now; DFG is tested via actual conformance tools
     eprintln!("[dfg] skipped: DFG requires graph-based conformance, not token-replay");
@@ -237,13 +243,15 @@ fn test_discovery_dfg_fitness_bpi2020() {
 
 #[test]
 fn test_discovery_heuristic_miner_fitness_bpi2020() {
-    let Some(log) = get_bpi2020_log() else { return; };
+    let Some(log) = get_bpi2020_log() else {
+        return;
+    };
     // heuristic_miner returns DFG
     // Compute fitness against discovered DFG edge set
     let dfg = discover_heuristic_miner_from_log(
         &log,
         "concept:name",
-        0.4,  // dependency_threshold (typical value)
+        0.4, // dependency_threshold (typical value)
     );
     let fitness = evaluate_fitness_from_dfg(&log, &dfg, "concept:name");
     eprintln!("[heuristic_miner] avg fitness: {:.4}", fitness);
@@ -256,23 +264,30 @@ fn test_discovery_heuristic_miner_fitness_bpi2020() {
 
 #[test]
 fn test_discovery_inductive_miner_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // inductive_miner returns String (PNML format)
     eprintln!("[inductive_miner] skipped: returns PNML String, requires parsing");
 }
 
 #[test]
 fn test_discovery_hill_climbing_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // hill_climbing returns DFG, not PetriNet
     eprintln!("[hill_climbing] skipped: returns DFG, requires graph-based conformance");
 }
 
 #[test]
 fn test_discovery_alpha_plus_plus_fitness_bpi2020() {
-    let Some(log) = get_bpi2020_log() else { return; };
+    let Some(log) = get_bpi2020_log() else {
+        return;
+    };
     // alpha_plus_plus requires fitness threshold parameter
-    let result = truex_kernel::algorithms::discover_alpha_plus_plus_from_log(&log, "concept:name", 0.5);
+    let result =
+        truex_kernel::algorithms::discover_alpha_plus_plus_from_log(&log, "concept:name", 0.5);
     match result {
         Ok(model) => {
             let fitness = evaluate_fitness_from_petri(&log, &model, "concept:name");
@@ -294,14 +309,16 @@ fn test_discovery_alpha_plus_plus_fitness_bpi2020() {
 
 #[test]
 fn test_discovery_genetic_algorithm_fitness_bpi2020() {
-    let Some(log) = get_bpi2020_log() else { return; };
+    let Some(log) = get_bpi2020_log() else {
+        return;
+    };
     // genetic_algorithm returns Option<(DFG, f64)>
     // Extract DFG, compute token-replay fitness via DFG edge set
     let result = discover_genetic_algorithm_from_log(
         &log,
         "concept:name",
-        50,    // population_size
-        10,    // generations
+        50, // population_size
+        10, // generations
     );
     match result {
         Some((dfg, ga_fitness)) => {
@@ -326,40 +343,52 @@ fn test_discovery_genetic_algorithm_fitness_bpi2020() {
 
 #[test]
 fn test_discovery_aco_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // ACO returns Option<(DFG, f64)> — skipped
     eprintln!("[aco] skipped: returns Option<(DFG, f64)>, requires graph conformance");
 }
 
 #[test]
 fn test_discovery_pso_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // PSO returns Option<(DFG, f64)> — skipped
     eprintln!("[pso] skipped: returns Option<(DFG, f64)>, requires graph conformance");
 }
 
 #[test]
 fn test_discovery_simulated_annealing_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // simulated_annealing returns (DFG, f64) — skipped
     eprintln!("[simulated_annealing] skipped: returns (DFG, f64), requires graph conformance");
 }
 
 #[test]
 fn test_discovery_astar_fitness_bpi2020() {
-    let Some(_log) = get_bpi2020_log() else { return; };
+    let Some(_log) = get_bpi2020_log() else {
+        return;
+    };
     // astar returns (DFG, usize) — skipped
     eprintln!("[astar] skipped: returns (DFG, usize), requires graph conformance");
 }
 
 #[test]
 fn test_discovery_ilp_fitness_bpi2020() {
-    let Some(log) = get_bpi2020_log() else { return; };
+    let Some(log) = get_bpi2020_log() else {
+        return;
+    };
     // ILP returns (PetriNet, f64, f64) — extract and test PetriNet
     let (model, precision, generalization) = discover_ilp_petri_net_from_log(&log, "concept:name");
     let fitness = evaluate_fitness_from_petri(&log, &model, "concept:name");
-    eprintln!("[ilp] avg fitness: {:.4}, precision: {:.4}, generalization: {:.4}",
-        fitness, precision, generalization);
+    eprintln!(
+        "[ilp] avg fitness: {:.4}, precision: {:.4}, generalization: {:.4}",
+        fitness, precision, generalization
+    );
     // ILP achieves 0.6361 on BPI 2020 (expected_low_fitness)
     // Document actual baseline: fitness < 0.70 is typical for large real-world logs
     assert!(
@@ -405,7 +434,9 @@ fn test_discovery_optimized_dfg_fitness_bpi2020() {
 
 #[test]
 fn test_fitness_summary_report() {
-    let Some(log) = get_bpi2020_log() else { return; };
+    let Some(log) = get_bpi2020_log() else {
+        return;
+    };
     eprintln!("\n=== DISCOVERY ALGORITHM FITNESS REPORT (BPI 2020) ===");
     eprintln!(
         "Log: {} traces, {} total events",
@@ -447,11 +478,16 @@ fn test_fitness_summary_report() {
 
     // Run the tests
     eprintln!("Testing alpha_plus_plus:");
-    let result = truex_kernel::algorithms::discover_alpha_plus_plus_from_log(&log, "concept:name", 0.5);
+    let result =
+        truex_kernel::algorithms::discover_alpha_plus_plus_from_log(&log, "concept:name", 0.5);
     match result {
         Ok(model) => {
             let fitness = evaluate_fitness_from_petri(&log, &model, "concept:name");
-            eprintln!("  Fitness: {:.4} {}", fitness, if fitness >= 0.70 { "✓" } else { "✗" });
+            eprintln!(
+                "  Fitness: {:.4} {}",
+                fitness,
+                if fitness >= 0.70 { "✓" } else { "✗" }
+            );
         }
         Err(e) => eprintln!("  Error: {}", e),
     }
@@ -459,7 +495,12 @@ fn test_fitness_summary_report() {
     eprintln!("Testing ilp:");
     let (model, prec, gen) = discover_ilp_petri_net_from_log(&log, "concept:name");
     let fitness = evaluate_fitness_from_petri(&log, &model, "concept:name");
-    eprintln!("  Fitness: {:.4}, Precision: {:.4}, Generalization: {:.4} {}",
-        fitness, prec, gen, if fitness >= 0.70 { "✓" } else { "✗" });
+    eprintln!(
+        "  Fitness: {:.4}, Precision: {:.4}, Generalization: {:.4} {}",
+        fitness,
+        prec,
+        gen,
+        if fitness >= 0.70 { "✓" } else { "✗" }
+    );
     eprintln!();
 }

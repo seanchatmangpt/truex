@@ -112,7 +112,11 @@ pub fn discover_dfg(eventlog_handle: &str, activity_key: &str) -> Result<JsValue
     // Result generation checkpoint
     let node_count = dfg.nodes.len();
     let edge_count = dfg.edges.len();
-    let complexity = if node_count > 0 { edge_count as f64 / node_count as f64 } else { 0.0 };
+    let complexity = if node_count > 0 {
+        edge_count as f64 / node_count as f64
+    } else {
+        0.0
+    };
 
     tracing::info!(
         target: "truex_kernel.discovery.dfg",
@@ -242,7 +246,8 @@ pub fn discover_ocel_dfg_per_type(ocel_handle: &str) -> Result<JsValue, JsValue>
             // Build sorted activity vocabulary for stable index assignment
             let mut activity_vocab: Vec<String> = {
                 let mut seen: FxHashSet<&str> = FxHashSet::default();
-                ocel.events.iter()
+                ocel.events
+                    .iter()
                     .filter_map(|e| {
                         if seen.insert(e.event_type.as_str()) {
                             Some(e.event_type.clone())

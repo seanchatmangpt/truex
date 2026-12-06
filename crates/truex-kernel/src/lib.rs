@@ -1,4 +1,10 @@
-#![allow(clippy::all, dead_code, unused_variables, unused_assignments, unused_mut)]
+#![allow(
+    clippy::all,
+    dead_code,
+    unused_variables,
+    unused_assignments,
+    unused_mut
+)]
 //! # truex_kernel — High-Performance Process Mining in WebAssembly
 //!
 //! `truex_kernel` provides production-ready process mining algorithms compiled to WebAssembly,
@@ -81,10 +87,10 @@
 #![allow(clippy::all)]
 #![allow(clippy::all)]
 
-/// Cache residency helpers for warm-starting the WASM module.
-pub mod cache_resident;
 /// Compatibility layer for bcinr.
 pub mod bcinr_compat;
+/// Cache residency helpers for warm-starting the WASM module.
+pub mod cache_resident;
 /// Structured error types and JS interop helpers.
 pub mod error;
 /// Event log I/O utilities (XES import/export, binary format).
@@ -93,12 +99,12 @@ pub mod io;
 pub mod ml_algorithms;
 /// Core data models: `EventLog`, `OCEL`, `DFG`, `PetriNet`, etc.
 pub mod models;
+/// Adversarial receipt doctor validation and truth verification.
+pub mod receipt;
 /// Global stored-object state (handles, object pool, arena management).
 pub mod state;
 /// Shared type aliases and newtype wrappers.
 pub mod types;
-/// Adversarial receipt doctor validation and truth verification.
-pub mod receipt;
 
 use std::cell::RefCell;
 
@@ -288,16 +294,15 @@ pub mod gate_validator;
 pub mod algorithms;
 #[cfg(feature = "conformance_basic")]
 pub mod analysis;
-pub mod testing;
 pub mod binary_format;
 pub mod branchless;
 pub mod cache;
 pub mod capability_registry;
 #[cfg(feature = "conformance_basic")]
 pub mod conformance;
-pub mod conformance_reporting;
 #[cfg(feature = "conformance_basic")]
 pub mod conformance_guards;
+pub mod conformance_reporting;
 #[cfg(feature = "conformance_basic")]
 pub mod data_quality;
 pub mod discovery;
@@ -321,6 +326,7 @@ pub mod hot_kernels;
 pub mod incremental_dfg;
 #[cfg(feature = "discovery_advanced")]
 pub mod more_discovery;
+pub mod network_metrics;
 pub mod parallel_executor;
 #[cfg(all(feature = "conformance_basic", feature = "discovery_advanced"))]
 pub mod pattern_analysis;
@@ -333,7 +339,7 @@ pub mod rl_state_serialization;
 #[cfg(feature = "discovery_advanced")]
 pub mod smart_engine;
 pub mod social_network;
-pub mod network_metrics;
+pub mod testing;
 pub mod text_encoding;
 pub mod utilities;
 pub mod wasm_utils;
@@ -376,8 +382,20 @@ pub mod transition_system;
 pub mod generalization;
 
 // ML/Prediction (gated by ml feature)
+#[cfg(feature = "miniml")]
+pub mod actor_envelope;
 #[cfg(feature = "ml")]
 pub mod anomaly;
+#[cfg(feature = "miniml")]
+pub mod automembrane;
+#[cfg(feature = "miniml")]
+pub mod automl_envelope;
+#[cfg(feature = "miniml")]
+pub mod benchmark_runner;
+#[cfg(feature = "miniml")]
+pub mod drift_manager;
+#[cfg(feature = "miniml")]
+pub mod object_envelope;
 #[cfg(feature = "ml")]
 pub mod prediction;
 #[cfg(feature = "ml")]
@@ -396,22 +414,10 @@ pub mod prediction_remaining_time;
 pub mod prediction_resource;
 #[cfg(feature = "miniml")]
 pub mod prediction_rf;
-#[cfg(all(feature = "ml", feature = "miniml"))]
-pub mod statistical_analysis;
-#[cfg(feature = "miniml")]
-pub mod automembrane;
-#[cfg(feature = "miniml")]
-pub mod benchmark_runner;
-#[cfg(feature = "miniml")]
-pub mod actor_envelope;
-#[cfg(feature = "miniml")]
-pub mod object_envelope;
 #[cfg(feature = "miniml")]
 pub mod route_envelope;
-#[cfg(feature = "miniml")]
-pub mod automl_envelope;
-#[cfg(feature = "miniml")]
-pub mod drift_manager;
+#[cfg(all(feature = "ml", feature = "miniml"))]
+pub mod statistical_analysis;
 #[cfg(feature = "miniml")]
 pub mod time_envelope;
 
@@ -560,8 +566,8 @@ pub use rl_stability_monitor::RlStabilityMonitor;
 pub mod rl_dimensionality_analysis;
 #[cfg(feature = "cloud")]
 pub use rl_dimensionality_analysis::{
-    analyze_dimension_usage, format_dimensionality_report, DimensionalityAnalyzer,
-    DimensionUsageReport, StateClustering,
+    analyze_dimension_usage, format_dimensionality_report, DimensionUsageReport,
+    DimensionalityAnalyzer, StateClustering,
 };
 
 // Action Dispatch Layer — converts RL action labels to executable operations
@@ -655,9 +661,9 @@ pub mod oc_orchestrator;
 pub use autonomic_audit_trail::*;
 
 // Convenience re-exports for WASM API (Gap-1)
-pub use xes_format::{load_eventlog_from_xes, load_eventlog_from_xes_cached};
 pub use discovery::discover_dfg;
 pub use state::delete_object;
+pub use xes_format::{load_eventlog_from_xes, load_eventlog_from_xes_cached};
 
 // Suppress unused warnings for re-exported modules
 #[allow(unused)]
@@ -1275,8 +1281,14 @@ pub fn autonomic_execute_cycle(
                     let z_score = if chart_data.len() > 0 {
                         let data_values: Vec<f64> = chart_data.iter().map(|cd| cd.value).collect();
                         let mean = data_values.iter().sum::<f64>() / data_values.len() as f64;
-                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / data_values.len() as f64).sqrt();
-                        if std > 0.0 { ((value - mean) / std).abs() } else { 0.0 }
+                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>()
+                            / data_values.len() as f64)
+                            .sqrt();
+                        if std > 0.0 {
+                            ((value - mean) / std).abs()
+                        } else {
+                            0.0
+                        }
                     } else {
                         0.0
                     };
@@ -1288,7 +1300,7 @@ pub fn autonomic_execute_cycle(
                             ("outlier_value", format!("{:.2}", value)),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Shift { direction, count } => {
                     // Rule 2: 9+ consecutive points on one side of CL
                     let direction_str = match direction {
@@ -1303,7 +1315,7 @@ pub fn autonomic_execute_cycle(
                             ("consecutive_points", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Trend { direction, count } => {
                     // Rule 3: 6+ consecutive increasing/decreasing points
                     let direction_str = match direction {
@@ -1318,7 +1330,7 @@ pub fn autonomic_execute_cycle(
                             ("monotonic_sequence_length", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::TwoOfThree { direction } => {
                     // Rule 4: 2 of 3 consecutive points beyond 2σ on same side
                     let direction_str = match direction {
@@ -1328,19 +1340,33 @@ pub fn autonomic_execute_cycle(
                     (
                         "rule_4_two_of_three",
                         4u8,
-                        vec![
-                            ("direction", direction_str.to_string()),
-                        ],
+                        vec![("direction", direction_str.to_string())],
                     )
-                },
+                }
             };
 
             // Emit detailed OTEL span with classified rule type
             let current_cycle = 0u64; // PERF: wire with_orch() accessor
-            let spc_value = if let Some(last_chart) = chart_data.last() { last_chart.value } else { 0.0 };
-            let spc_ucl = if let Some(last_chart) = chart_data.last() { last_chart.ucl } else { 0.0 };
-            let spc_lcl = if let Some(last_chart) = chart_data.last() { last_chart.lcl } else { 0.0 };
-            let spc_cl = if let Some(last_chart) = chart_data.last() { last_chart.cl } else { 0.0 };
+            let spc_value = if let Some(last_chart) = chart_data.last() {
+                last_chart.value
+            } else {
+                0.0
+            };
+            let spc_ucl = if let Some(last_chart) = chart_data.last() {
+                last_chart.ucl
+            } else {
+                0.0
+            };
+            let spc_lcl = if let Some(last_chart) = chart_data.last() {
+                last_chart.lcl
+            } else {
+                0.0
+            };
+            let spc_cl = if let Some(last_chart) = chart_data.last() {
+                last_chart.cl
+            } else {
+                0.0
+            };
 
             let sigma_distance = if spc_cl > 0.0 {
                 ((spc_value - spc_cl) / ((spc_ucl - spc_cl) / 3.0)).abs()
@@ -1414,8 +1440,14 @@ pub fn autonomic_execute_cycle(
                     let z_score = if chart_data.len() > 0 {
                         let data_values: Vec<f64> = chart_data.iter().map(|cd| cd.value).collect();
                         let mean = data_values.iter().sum::<f64>() / data_values.len() as f64;
-                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / data_values.len() as f64).sqrt();
-                        if std > 0.0 { ((value - mean) / std).abs() } else { 0.0 }
+                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>()
+                            / data_values.len() as f64)
+                            .sqrt();
+                        if std > 0.0 {
+                            ((value - mean) / std).abs()
+                        } else {
+                            0.0
+                        }
                     } else {
                         0.0
                     };
@@ -1427,7 +1459,7 @@ pub fn autonomic_execute_cycle(
                             ("outlier_value", format!("{:.2}", value)),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Shift { direction, count } => {
                     let direction_str = match direction {
                         spc::ShiftDirection::Above => "above",
@@ -1441,7 +1473,7 @@ pub fn autonomic_execute_cycle(
                             ("consecutive_points", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Trend { direction, count } => {
                     let direction_str = match direction {
                         spc::TrendDirection::Increasing => "increasing",
@@ -1455,7 +1487,7 @@ pub fn autonomic_execute_cycle(
                             ("monotonic_sequence_length", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::TwoOfThree { direction } => {
                     let direction_str = match direction {
                         spc::ShiftDirection::Above => "above",
@@ -1464,18 +1496,32 @@ pub fn autonomic_execute_cycle(
                     (
                         "rule_4_two_of_three",
                         4u8,
-                        vec![
-                            ("direction", direction_str.to_string()),
-                        ],
+                        vec![("direction", direction_str.to_string())],
                     )
-                },
+                }
             };
 
             let current_cycle = 0u64; // PERF: wire with_orch() accessor
-            let spc_value = if let Some(last_chart) = chart_data.last() { last_chart.value } else { 0.0 };
-            let spc_ucl = if let Some(last_chart) = chart_data.last() { last_chart.ucl } else { 0.0 };
-            let spc_lcl = if let Some(last_chart) = chart_data.last() { last_chart.lcl } else { 0.0 };
-            let spc_cl = if let Some(last_chart) = chart_data.last() { last_chart.cl } else { 0.0 };
+            let spc_value = if let Some(last_chart) = chart_data.last() {
+                last_chart.value
+            } else {
+                0.0
+            };
+            let spc_ucl = if let Some(last_chart) = chart_data.last() {
+                last_chart.ucl
+            } else {
+                0.0
+            };
+            let spc_lcl = if let Some(last_chart) = chart_data.last() {
+                last_chart.lcl
+            } else {
+                0.0
+            };
+            let spc_cl = if let Some(last_chart) = chart_data.last() {
+                last_chart.cl
+            } else {
+                0.0
+            };
 
             let sigma_distance = if spc_cl > 0.0 {
                 ((spc_value - spc_cl) / ((spc_ucl - spc_cl) / 3.0)).abs()
@@ -1545,8 +1591,14 @@ pub fn autonomic_execute_cycle(
                     let z_score = if chart_data.len() > 0 {
                         let data_values: Vec<f64> = chart_data.iter().map(|cd| cd.value).collect();
                         let mean = data_values.iter().sum::<f64>() / data_values.len() as f64;
-                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / data_values.len() as f64).sqrt();
-                        if std > 0.0 { ((value - mean) / std).abs() } else { 0.0 }
+                        let std = (data_values.iter().map(|x| (x - mean).powi(2)).sum::<f64>()
+                            / data_values.len() as f64)
+                            .sqrt();
+                        if std > 0.0 {
+                            ((value - mean) / std).abs()
+                        } else {
+                            0.0
+                        }
                     } else {
                         0.0
                     };
@@ -1558,7 +1610,7 @@ pub fn autonomic_execute_cycle(
                             ("outlier_value", format!("{:.2}", value)),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Shift { direction, count } => {
                     let direction_str = match direction {
                         spc::ShiftDirection::Above => "above",
@@ -1572,7 +1624,7 @@ pub fn autonomic_execute_cycle(
                             ("consecutive_points", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::Trend { direction, count } => {
                     let direction_str = match direction {
                         spc::TrendDirection::Increasing => "increasing",
@@ -1586,7 +1638,7 @@ pub fn autonomic_execute_cycle(
                             ("monotonic_sequence_length", count.to_string()),
                         ],
                     )
-                },
+                }
                 spc::SpecialCause::TwoOfThree { direction } => {
                     let direction_str = match direction {
                         spc::ShiftDirection::Above => "above",
@@ -1595,18 +1647,32 @@ pub fn autonomic_execute_cycle(
                     (
                         "rule_4_two_of_three",
                         4u8,
-                        vec![
-                            ("direction", direction_str.to_string()),
-                        ],
+                        vec![("direction", direction_str.to_string())],
                     )
-                },
+                }
             };
 
             let current_cycle = 0u64; // PERF: wire with_orch() accessor
-            let spc_value = if let Some(last_chart) = chart_data.last() { last_chart.value } else { 0.0 };
-            let spc_ucl = if let Some(last_chart) = chart_data.last() { last_chart.ucl } else { 0.0 };
-            let spc_lcl = if let Some(last_chart) = chart_data.last() { last_chart.lcl } else { 0.0 };
-            let spc_cl = if let Some(last_chart) = chart_data.last() { last_chart.cl } else { 0.0 };
+            let spc_value = if let Some(last_chart) = chart_data.last() {
+                last_chart.value
+            } else {
+                0.0
+            };
+            let spc_ucl = if let Some(last_chart) = chart_data.last() {
+                last_chart.ucl
+            } else {
+                0.0
+            };
+            let spc_lcl = if let Some(last_chart) = chart_data.last() {
+                last_chart.lcl
+            } else {
+                0.0
+            };
+            let spc_cl = if let Some(last_chart) = chart_data.last() {
+                last_chart.cl
+            } else {
+                0.0
+            };
 
             let sigma_distance = if spc_cl > 0.0 {
                 ((spc_value - spc_cl) / ((spc_ucl - spc_cl) / 3.0)).abs()
@@ -2118,7 +2184,10 @@ pub fn autonomic_execute_cycle(
                 *la.borrow_mut() = fallback_algo.clone();
             });
             (
-                format!("fallback: switch to {}, reduce event budget 10%", fallback_algo),
+                format!(
+                    "fallback: switch to {}, reduce event budget 10%",
+                    fallback_algo
+                ),
                 "fallback".to_string(),
             )
         }
@@ -2692,7 +2761,10 @@ pub fn restore_rl_state(json: &str) -> Result<String, JsValue> {
             if num_q_tables > 0 {
                 let (restored, skipped) = orch_ref.restore_all_q_tables(state.agent_q_tables);
                 restoration_status = if skipped > 0 {
-                    format!("; {} Q-tables restored, {} skipped (policy divergence risk)", restored, skipped)
+                    format!(
+                        "; {} Q-tables restored, {} skipped (policy divergence risk)",
+                        restored, skipped
+                    )
                 } else {
                     format!("; all {} Q-tables restored successfully", restored)
                 };
@@ -2700,7 +2772,10 @@ pub fn restore_rl_state(json: &str) -> Result<String, JsValue> {
 
             Ok::<String, JsValue>(format!(
                 "Restored RL state from cycle {} (agent {}, linucb={}){}",
-                state.telemetry.cycle_count, state.active_agent, state.linucb_enabled, restoration_status
+                state.telemetry.cycle_count,
+                state.active_agent,
+                state.linucb_enabled,
+                restoration_status
             ))
         })
         .map_err(|_e| crate::error::js_val("Failed to restore RL state"))
@@ -3269,7 +3344,9 @@ pub fn truex_verify_receipt(envelope_json: &str) -> Result<String, JsValue> {
         truex_kernel_algos::truex::VerificationResult::ReceiptLaundered => "ReceiptLaundered",
         truex_kernel_algos::truex::VerificationResult::BoundaryMissing => "BoundaryMissing",
         truex_kernel_algos::truex::VerificationResult::SummaryOnlyProof => "SummaryOnlyProof",
-        truex_kernel_algos::truex::VerificationResult::CanonicalizationMismatch => "CanonicalizationMismatch",
+        truex_kernel_algos::truex::VerificationResult::CanonicalizationMismatch => {
+            "CanonicalizationMismatch"
+        }
         truex_kernel_algos::truex::VerificationResult::ReplayDetected => "ReplayDetected",
         truex_kernel_algos::truex::VerificationResult::InvalidTransition => "InvalidTransition",
         truex_kernel_algos::truex::VerificationResult::IncompletePath => "IncompletePath",

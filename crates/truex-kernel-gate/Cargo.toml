@@ -1,0 +1,26 @@
+[package]
+name = "truex-kernel-gate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure receipt-truth linters (the truex isomorphism gate): serde/serde_json/blake3/sha2 only, no host dependency"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+blake3 = { workspace = true }
+sha2 = { workspace = true }
+
+[features]
+default = ["json"]
+# `json` gates the serde_json-backed receipt-envelope linters. The typed
+# isomorphism law (`TraceEvent`, `near_clone_findings_typed`) and every
+# finding/verdict type stay available without it, so consumers that must not
+# link serde_json (the fmam wafer, via `default-features = false`) still get
+# the gate's law and vocabulary.
+json = ["dep:serde_json"]

@@ -1,4 +1,3 @@
-
 #![doc = "High-performance, branchless algorithm implementations for truex_kernel process mining."]
 #![doc = ""]
 #![doc = "This crate implements discovery, conformance, and analysis algorithms optimized for:"]

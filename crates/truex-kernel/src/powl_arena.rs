@@ -557,18 +557,14 @@ impl PowlArena {
     /// every node references a sub-model in the arena.
     ///
     /// Returns the arena index of the new ChoiceGraph node.
-    pub fn add_choice_graph(
-        &mut self,
-        graph: truex_kernel_types::ChoiceGraph,
-    ) -> u32 {
+    pub fn add_choice_graph(&mut self, graph: truex_kernel_types::ChoiceGraph) -> u32 {
         // Normalize Activity(_) → SubModel(arena_idx_of_transition).
         let mut normalized_nodes = Vec::with_capacity(graph.nodes.len());
         for n in &graph.nodes {
             match n {
                 truex_kernel_types::ChoiceGraphNode::Activity(lbl) => {
                     let t_idx = self.add_transition(Some(lbl.clone()));
-                    normalized_nodes
-                        .push(truex_kernel_types::ChoiceGraphNode::SubModel(t_idx));
+                    normalized_nodes.push(truex_kernel_types::ChoiceGraphNode::SubModel(t_idx));
                 }
                 other => normalized_nodes.push(other.clone()),
             }
@@ -581,8 +577,9 @@ impl PowlArena {
         };
         let idx = self.nodes.len() as u32;
         #[allow(deprecated)]
-        self.nodes
-            .push(PowlNode::ChoiceGraph(ChoiceGraphPowlNode { graph: normalized }));
+        self.nodes.push(PowlNode::ChoiceGraph(ChoiceGraphPowlNode {
+            graph: normalized,
+        }));
         idx
     }
 
@@ -740,9 +737,13 @@ impl PowlArena {
                 let mut node_strs: Vec<String> = Vec::new();
                 for n in &cg.graph.nodes {
                     match n {
-                        truex_kernel_types::ChoiceGraphNode::Start => node_strs.push("Start".into()),
+                        truex_kernel_types::ChoiceGraphNode::Start => {
+                            node_strs.push("Start".into())
+                        }
                         truex_kernel_types::ChoiceGraphNode::End => node_strs.push("End".into()),
-                        truex_kernel_types::ChoiceGraphNode::Activity(l) => node_strs.push(l.clone()),
+                        truex_kernel_types::ChoiceGraphNode::Activity(l) => {
+                            node_strs.push(l.clone())
+                        }
                         truex_kernel_types::ChoiceGraphNode::SubModel(i) => {
                             node_strs.push(self.to_repr(*i))
                         }
@@ -783,7 +784,9 @@ impl PowlArena {
     /// Deep-copy the subtree rooted at `idx` into a new arena.
     pub fn copy_subtree(&self, idx: u32) -> Result<(PowlArena, u32), Wasm4pmError> {
         let mut new_arena = PowlArena::new();
-        let new_root = self.copy_node_into(&mut new_arena, idx).map_err(Wasm4pmError::Validation)?;
+        let new_root = self
+            .copy_node_into(&mut new_arena, idx)
+            .map_err(Wasm4pmError::Validation)?;
         Ok((new_arena, new_root))
     }
 
@@ -850,11 +853,13 @@ impl PowlArena {
                         truex_kernel_types::ChoiceGraphNode::End => {
                             new_nodes.push(truex_kernel_types::ChoiceGraphNode::End)
                         }
-                        truex_kernel_types::ChoiceGraphNode::Activity(l) => new_nodes
-                            .push(truex_kernel_types::ChoiceGraphNode::Activity(l.clone())),
+                        truex_kernel_types::ChoiceGraphNode::Activity(l) => {
+                            new_nodes.push(truex_kernel_types::ChoiceGraphNode::Activity(l.clone()))
+                        }
                         truex_kernel_types::ChoiceGraphNode::SubModel(child) => {
                             let new_child = self.copy_node_into(dest, *child)?;
-                            new_nodes.push(truex_kernel_types::ChoiceGraphNode::SubModel(new_child));
+                            new_nodes
+                                .push(truex_kernel_types::ChoiceGraphNode::SubModel(new_child));
                         }
                     }
                 }
@@ -884,9 +889,7 @@ fn cg_node_label(
         Some(truex_kernel_types::ChoiceGraphNode::Start) => "Start".to_string(),
         Some(truex_kernel_types::ChoiceGraphNode::End) => "End".to_string(),
         Some(truex_kernel_types::ChoiceGraphNode::Activity(l)) => l.clone(),
-        Some(truex_kernel_types::ChoiceGraphNode::SubModel(idx)) => {
-            arena.node_label_or_id(*idx)
-        }
+        Some(truex_kernel_types::ChoiceGraphNode::SubModel(idx)) => arena.node_label_or_id(*idx),
         None => format!("n{}", i),
     }
 }

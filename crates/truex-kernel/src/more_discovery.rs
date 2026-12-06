@@ -484,7 +484,10 @@ pub fn discover_simulated_annealing_from_log(
         }
         temp *= cooling_rate;
     }
-    (edge_set_to_dfg(&best_edges, &vocab, &edge_freq, &node_freq), best_fitness)
+    (
+        edge_set_to_dfg(&best_edges, &vocab, &edge_freq, &node_freq),
+        best_fitness,
+    )
 }
 
 /// Process Skeleton - extract minimal model structure

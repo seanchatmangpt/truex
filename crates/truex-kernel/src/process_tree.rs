@@ -207,5 +207,7 @@ pub fn discover_simple_process_tree(
         Some(_) => Err(crate::error::js_val("Handle is not an EventLog")),
         None => Err(crate::error::js_val("EventLog handle not found")),
     })?;
-    Ok(crate::error::js_val(&discover_simple_process_tree_from_log(&log, activity_key)))
+    Ok(crate::error::js_val(
+        &discover_simple_process_tree_from_log(&log, activity_key),
+    ))
 }

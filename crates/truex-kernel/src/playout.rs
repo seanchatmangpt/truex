@@ -448,7 +448,7 @@ pub fn play_out_dfg(dfg_json: &str, params: &JsValue) -> Result<JsValue, JsValue
 mod tests {
     use super::*;
     use crate::powl_process_tree::ProcessTree;
-    use std::collections::{HashMap, BTreeMap};
+    use std::collections::{BTreeMap, HashMap};
 
     fn default_params() -> PlayOutParameters {
         PlayOutParameters {

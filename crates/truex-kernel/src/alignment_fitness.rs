@@ -209,14 +209,12 @@ pub fn compute_alignment_fitness(
     //   2. Guard against NaN/Inf in either operand (e.g. negative costs in
     //      a malformed config that overflowed prior arithmetic).
     //   3. Clamp to [0.0, 1.0] — the old code only forced .max(0.0).
-    let fitness = if !worst_case_cost.is_finite()
-        || !total_cost.is_finite()
-        || worst_case_cost <= 0.0
-    {
-        1.0
-    } else {
-        1.0 - (total_cost / worst_case_cost)
-    };
+    let fitness =
+        if !worst_case_cost.is_finite() || !total_cost.is_finite() || worst_case_cost <= 0.0 {
+            1.0
+        } else {
+            1.0 - (total_cost / worst_case_cost)
+        };
     let fitness = if fitness.is_finite() {
         fitness.clamp(0.0, 1.0)
     } else {

@@ -1,5 +1,5 @@
-use truex_kernel_types::*;
 use std::collections::HashMap;
+use truex_kernel_types::*;
 
 /// Inductive Miner - discovers structured process models recursively
 /// Simplified single-pass version focused on core control flow discovery

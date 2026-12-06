@@ -98,10 +98,7 @@ pub fn apply(
                         new_nodes.push(truex_kernel_types::ChoiceGraphNode::End)
                     }
                     truex_kernel_types::ChoiceGraphNode::Activity(l) => {
-                        let new_label = label_map
-                            .get(l.as_str())
-                            .cloned()
-                            .unwrap_or(l);
+                        let new_label = label_map.get(l.as_str()).cloned().unwrap_or(l);
                         new_nodes.push(truex_kernel_types::ChoiceGraphNode::Activity(new_label))
                     }
                     truex_kernel_types::ChoiceGraphNode::SubModel(child) => {

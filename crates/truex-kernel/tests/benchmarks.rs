@@ -27,7 +27,9 @@ use truex_kernel::advanced_algorithms::{
     analyze_infrequent_paths, compute_model_metrics, detect_bottlenecks, detect_rework,
     discover_heuristic_miner,
 };
-use truex_kernel::analysis::{analyze_case_duration, analyze_dotted_chart, analyze_event_statistics};
+use truex_kernel::analysis::{
+    analyze_case_duration, analyze_dotted_chart, analyze_event_statistics,
+};
 use truex_kernel::conformance::check_token_based_replay;
 use truex_kernel::discovery::{discover_declare, discover_dfg};
 use truex_kernel::fast_discovery::{
@@ -60,10 +62,11 @@ use truex_kernel::streaming::StreamingAlgorithm;
 fn get_benchmark_sizes() -> Vec<usize> {
     // Check if real BPI 2020 data exists (gemba: observe actual file system)
     // Try multiple path resolutions since test working directory varies
-    let bpi2020_exists = Path::new("truex_kernel/tests/fixtures/BPI_2020_Travel_Permits_Actual.xes")
-        .exists()
-        || Path::new("tests/fixtures/BPI_2020_Travel_Permits_Actual.xes").exists()
-        || Path::new("../truex_kernel/tests/fixtures/BPI_2020_Travel_Permits_Actual.xes").exists();
+    let bpi2020_exists =
+        Path::new("truex_kernel/tests/fixtures/BPI_2020_Travel_Permits_Actual.xes").exists()
+            || Path::new("tests/fixtures/BPI_2020_Travel_Permits_Actual.xes").exists()
+            || Path::new("../truex_kernel/tests/fixtures/BPI_2020_Travel_Permits_Actual.xes")
+                .exists();
 
     if bpi2020_exists {
         vec![7_065] // Real BPI 2020 size

@@ -15,14 +15,23 @@
 fn test_dfg_threshold_sweep_is_pure_rust_dfg_stub() {
     // Verifies that the DFG threshold sweep (formerly ensemble_discover) works
     // purely on event log data with no external ML model dependency.
-    use truex_kernel::models::{AttributeValue, Event, EventLog, Trace};
     use std::collections::{HashMap, HashSet};
+    use truex_kernel::models::{AttributeValue, Event, EventLog, Trace};
 
     let mut log = EventLog::new();
-    for activities in &[vec!["A", "B", "C"], vec!["A", "B", "C"], vec!["A", "X", "C"]] {
-        let mut trace = Trace { attributes: HashMap::new(), events: Vec::new() };
+    for activities in &[
+        vec!["A", "B", "C"],
+        vec!["A", "B", "C"],
+        vec!["A", "X", "C"],
+    ] {
+        let mut trace = Trace {
+            attributes: HashMap::new(),
+            events: Vec::new(),
+        };
         for &act in activities.iter() {
-            let mut event = Event { attributes: HashMap::new() };
+            let mut event = Event {
+                attributes: HashMap::new(),
+            };
             event.attributes.insert(
                 "concept:name".to_string(),
                 AttributeValue::String(act.to_string()),
@@ -33,12 +42,23 @@ fn test_dfg_threshold_sweep_is_pure_rust_dfg_stub() {
     }
 
     // The DFG computation should work without any external model — pure Rust
-    let dfg_edges: HashSet<(String, String)> = log.traces.iter()
+    let dfg_edges: HashSet<(String, String)> = log
+        .traces
+        .iter()
         .flat_map(|trace| {
-            let acts: Vec<String> = trace.events.iter()
-                .filter_map(|e| e.attributes.get("concept:name").and_then(|v| v.as_string()).map(|s| s.to_owned()))
+            let acts: Vec<String> = trace
+                .events
+                .iter()
+                .filter_map(|e| {
+                    e.attributes
+                        .get("concept:name")
+                        .and_then(|v| v.as_string())
+                        .map(|s| s.to_owned())
+                })
                 .collect();
-            acts.windows(2).map(|w| (w[0].clone(), w[1].clone())).collect::<Vec<_>>()
+            acts.windows(2)
+                .map(|w| (w[0].clone(), w[1].clone()))
+                .collect::<Vec<_>>()
         })
         .collect();
 
@@ -69,18 +89,26 @@ mod gate_validator_tests {
     #[test]
     fn test_gate_validator_lifecycle_with_poc_feature() {
         let mut run = UnverifiedRun::new();
-        assert!(!run.gate_passed(ProofGate::gate_test_suite_passes),
-            "Gate should not be passed before marking");
+        assert!(
+            !run.gate_passed(ProofGate::gate_test_suite_passes),
+            "Gate should not be passed before marking"
+        );
 
-        assert!(run.clone().verify().is_err(),
-            "Export should be refused before gate passes");
+        assert!(
+            run.clone().verify().is_err(),
+            "Export should be refused before gate passes"
+        );
 
         run.mark_gate_passed(ProofGate::gate_test_suite_passes);
-        assert!(run.gate_passed(ProofGate::gate_test_suite_passes),
-            "Gate should be passed after marking");
+        assert!(
+            run.gate_passed(ProofGate::gate_test_suite_passes),
+            "Gate should be passed after marking"
+        );
 
-        assert!(run.verify().is_ok(),
-            "Export should be allowed after gate passes");
+        assert!(
+            run.verify().is_ok(),
+            "Export should be allowed after gate passes"
+        );
     }
 
     #[test]
@@ -99,69 +127,75 @@ mod gate_validator_tests {
         panic!("poc_gate_validator must not be enabled in any deployment profile");
     }
 
-// ── Category C: AutoML Refused Contract ─────────────────────────────────────
+    // ── Category C: AutoML Refused Contract ─────────────────────────────────────
 
-#[test]
-#[ignore = "RED: evaluate_automl_layer does not exist yet. When src/automembrane.rs \
+    #[test]
+    #[ignore = "RED: evaluate_automl_layer does not exist yet. When src/automembrane.rs \
             is created, it must return Err/None/Refused — never a constant 0.3 confidence."]
-fn test_evaluate_automl_layer_returns_refused_when_model_unavailable() {
-    // When implemented, this should pass:
-    // use truex_kernel::automembrane::evaluate_automl_layer;
-    // let result = evaluate_automl_layer("no_model", "concept:name");
-    // assert!(result.is_err() || matches!(result, Ok(None)),
-    //     "Expected Refused/None when model unavailable, got: {:?}", result);
-    todo!("implement evaluate_automl_layer in automembrane.rs first")
-}
-
-// ── Category D: WASM Export Presence ─────────────────────────────────────────
-
-#[test]
-fn test_wasm_dts_file_exists() {
-    use std::path::Path;
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let dts_path = Path::new(manifest_dir).join("pkg").join("truex_kernel.d.ts");
-    if !dts_path.exists() {
-        println!("SKIP: pkg/truex_kernel.d.ts not found — run 'wasm-pack build' to generate WASM package");
-        return;
+    fn test_evaluate_automl_layer_returns_refused_when_model_unavailable() {
+        // When implemented, this should pass:
+        // use truex_kernel::automembrane::evaluate_automl_layer;
+        // let result = evaluate_automl_layer("no_model", "concept:name");
+        // assert!(result.is_err() || matches!(result, Ok(None)),
+        //     "Expected Refused/None when model unavailable, got: {:?}", result);
+        todo!("implement evaluate_automl_layer in automembrane.rs first")
     }
-    assert!(dts_path.is_file(), "pkg/truex_kernel.d.ts must be a file");
-}
 
-#[test]
-fn test_wasm_dts_contains_streaming_exports() {
-    use std::path::Path;
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let dts_path = Path::new(manifest_dir).join("pkg").join("truex_kernel.d.ts");
-    if !dts_path.exists() {
-        println!("SKIP: pkg/truex_kernel.d.ts not found");
-        return;
-    }
-    let content = std::fs::read_to_string(&dts_path)
-        .expect("Failed to read pkg/truex_kernel.d.ts");
-    assert!(
-        content.contains("streaming_dfg_begin"),
-        "Expected 'streaming_dfg_begin' in pkg/truex_kernel.d.ts"
-    );
-}
+    // ── Category D: WASM Export Presence ─────────────────────────────────────────
 
-#[test]
-fn test_wasm_dts_contains_bottleneck_and_infrequent_functions() {
-    use std::path::Path;
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let dts_path = Path::new(manifest_dir).join("pkg").join("truex_kernel.d.ts");
-    if !dts_path.exists() {
-        println!("SKIP: pkg/truex_kernel.d.ts not found");
-        return;
+    #[test]
+    fn test_wasm_dts_file_exists() {
+        use std::path::Path;
+        let manifest_dir = env!("CARGO_MANIFEST_DIR");
+        let dts_path = Path::new(manifest_dir)
+            .join("pkg")
+            .join("truex_kernel.d.ts");
+        if !dts_path.exists() {
+            println!("SKIP: pkg/truex_kernel.d.ts not found — run 'wasm-pack build' to generate WASM package");
+            return;
+        }
+        assert!(dts_path.is_file(), "pkg/truex_kernel.d.ts must be a file");
     }
-    let content = std::fs::read_to_string(&dts_path)
-        .expect("Failed to read pkg/truex_kernel.d.ts");
-    assert!(
-        content.contains("detect_bottlenecks"),
-        "Expected 'detect_bottlenecks' in pkg/truex_kernel.d.ts"
-    );
-    assert!(
-        content.contains("analyze_infrequent_paths"),
-        "Expected 'analyze_infrequent_paths' in pkg/truex_kernel.d.ts"
-    );
-}
+
+    #[test]
+    fn test_wasm_dts_contains_streaming_exports() {
+        use std::path::Path;
+        let manifest_dir = env!("CARGO_MANIFEST_DIR");
+        let dts_path = Path::new(manifest_dir)
+            .join("pkg")
+            .join("truex_kernel.d.ts");
+        if !dts_path.exists() {
+            println!("SKIP: pkg/truex_kernel.d.ts not found");
+            return;
+        }
+        let content =
+            std::fs::read_to_string(&dts_path).expect("Failed to read pkg/truex_kernel.d.ts");
+        assert!(
+            content.contains("streaming_dfg_begin"),
+            "Expected 'streaming_dfg_begin' in pkg/truex_kernel.d.ts"
+        );
+    }
+
+    #[test]
+    fn test_wasm_dts_contains_bottleneck_and_infrequent_functions() {
+        use std::path::Path;
+        let manifest_dir = env!("CARGO_MANIFEST_DIR");
+        let dts_path = Path::new(manifest_dir)
+            .join("pkg")
+            .join("truex_kernel.d.ts");
+        if !dts_path.exists() {
+            println!("SKIP: pkg/truex_kernel.d.ts not found");
+            return;
+        }
+        let content =
+            std::fs::read_to_string(&dts_path).expect("Failed to read pkg/truex_kernel.d.ts");
+        assert!(
+            content.contains("detect_bottlenecks"),
+            "Expected 'detect_bottlenecks' in pkg/truex_kernel.d.ts"
+        );
+        assert!(
+            content.contains("analyze_infrequent_paths"),
+            "Expected 'analyze_infrequent_paths' in pkg/truex_kernel.d.ts"
+        );
+    }
 }

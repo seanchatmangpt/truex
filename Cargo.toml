@@ -3,6 +3,7 @@ resolver = "2"
 
 members = [
   "crates/truex-kernel",
+  "crates/truex-kernel-gate",
   "crates/tps-metrics",
   "crates/truex-kernel-types",
   "crates/truex-kernel-algos",

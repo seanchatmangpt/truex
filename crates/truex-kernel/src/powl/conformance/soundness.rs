@@ -242,9 +242,7 @@ pub struct ChoiceGraphSoundness {
 ///
 /// Re-verifies the invariants that `ChoiceGraph::new` already enforces; useful
 /// after manual mutation or deserialization.
-pub fn check_choice_graph_soundness(
-    cg: &truex_kernel_types::ChoiceGraph,
-) -> ChoiceGraphSoundness {
+pub fn check_choice_graph_soundness(cg: &truex_kernel_types::ChoiceGraph) -> ChoiceGraphSoundness {
     // Acyclicity: rebuild adj and run a BFS/DFS check.
     let n = cg.nodes.len();
     let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];

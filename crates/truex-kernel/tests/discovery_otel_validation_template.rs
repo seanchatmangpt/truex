@@ -10,9 +10,9 @@
 
 #[cfg(test)]
 mod discovery_otel_validation {
-    use tracing::{info, span, Level};
     use std::sync::Arc;
     use std::sync::Mutex;
+    use tracing::{info, span, Level};
 
     /// Minimal event log for testing (10 traces, 3 activities)
     fn create_test_log() -> String {
@@ -56,7 +56,8 @@ mod discovery_otel_validation {
       <date key="time:timestamp" value="2026-01-01T12:02:00Z"/>
     </event>
   </trace>
-</log>"#.to_string()
+</log>"#
+            .to_string()
     }
 
     /// Test Harness: Setup subscriber, execute discovery, verify spans
@@ -90,7 +91,13 @@ mod discovery_otel_validation {
         }
 
         /// Record a span (called from tracing subscriber)
-        fn record_span(&self, name: String, level: String, target: String, attributes: std::collections::HashMap<String, String>) {
+        fn record_span(
+            &self,
+            name: String,
+            level: String,
+            target: String,
+            attributes: std::collections::HashMap<String, String>,
+        ) {
             let mut spans = self.spans.lock().unwrap();
             spans.push(OtelSpan {
                 name,
@@ -115,13 +122,12 @@ mod discovery_otel_validation {
         /// Verify span has all required attributes
         fn has_attributes(&self, target: &str, required_attrs: &[&str]) -> bool {
             let spans = self.spans.lock().unwrap();
-            spans.iter()
-                .filter(|s| s.target == target)
-                .any(|s| {
-                    required_attrs.iter().all(|attr| {
-                        s.attributes.contains_key(*attr) || s.attributes.keys().any(|k| k.contains(*attr))
-                    })
+            spans.iter().filter(|s| s.target == target).any(|s| {
+                required_attrs.iter().all(|attr| {
+                    s.attributes.contains_key(*attr)
+                        || s.attributes.keys().any(|k| k.contains(*attr))
                 })
+            })
         }
 
         /// Get all span targets (for debugging)
@@ -183,7 +189,9 @@ mod discovery_otel_validation {
         println!("  Assertions needed:");
         println!("    - Span name: 'truex_kernel.discovery.declare'");
         println!("    - Attributes: algorithm, activity_key, activity_count, trace_count, profiles_count");
-        println!("    - Checkpoints: 'feature_extraction', 'profile_building', 'result_generation'");
+        println!(
+            "    - Checkpoints: 'feature_extraction', 'profile_building', 'result_generation'"
+        );
     }
 
     /// Test: discover_heuristic_miner emits OTEL spans (TO BE IMPLEMENTED)
@@ -201,7 +209,9 @@ mod discovery_otel_validation {
     fn test_discover_inductive_miner_otel_spans() {
         println!("TODO: Add tracing to discover_inductive_miner");
         println!("  Required span: 'truex_kernel.discovery.inductive_miner'");
-        println!("  Required attributes: algorithm, log_size, activity_count, tree_nodes, tree_depth");
+        println!(
+            "  Required attributes: algorithm, log_size, activity_count, tree_nodes, tree_depth"
+        );
     }
 
     /// Test: discover_hill_climbing emits OTEL spans (TO BE IMPLEMENTED)
@@ -255,15 +265,51 @@ mod discovery_otel_validation {
     #[ignore = "Requires complete OTEL integration"]
     fn test_all_discovery_algorithms_emit_spans() {
         let algorithm_specs = vec![
-            ("discover_dfg", "truex_kernel.discovery.dfg", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_alpha_plus_plus", "truex_kernel.discovery.alpha_plus_plus", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_declare", "truex_kernel.discovery.declare", &["algorithm", "activity_count"][..]),
-            ("discover_heuristic_miner", "truex_kernel.discovery.heuristic_miner", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_inductive_miner", "truex_kernel.discovery.inductive_miner", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_hill_climbing", "truex_kernel.discovery.hill_climbing", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_simulated_annealing", "truex_kernel.discovery.simulated_annealing", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_astar", "truex_kernel.discovery.astar", &["algorithm", "log_size", "activity_count"][..]),
-            ("discover_genetic_algorithm", "truex_kernel.discovery.genetic_algorithm", &["algorithm", "log_size", "activity_count"][..]),
+            (
+                "discover_dfg",
+                "truex_kernel.discovery.dfg",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_alpha_plus_plus",
+                "truex_kernel.discovery.alpha_plus_plus",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_declare",
+                "truex_kernel.discovery.declare",
+                &["algorithm", "activity_count"][..],
+            ),
+            (
+                "discover_heuristic_miner",
+                "truex_kernel.discovery.heuristic_miner",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_inductive_miner",
+                "truex_kernel.discovery.inductive_miner",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_hill_climbing",
+                "truex_kernel.discovery.hill_climbing",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_simulated_annealing",
+                "truex_kernel.discovery.simulated_annealing",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_astar",
+                "truex_kernel.discovery.astar",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
+            (
+                "discover_genetic_algorithm",
+                "truex_kernel.discovery.genetic_algorithm",
+                &["algorithm", "log_size", "activity_count"][..],
+            ),
         ];
 
         println!("Parametric test: {} algorithms", algorithm_specs.len());
@@ -298,9 +344,13 @@ mod discovery_otel_validation {
 
     /// Helper: Verify span attribute is numeric
     fn assert_attribute_numeric(attr: &str, value: &str) {
-        value.parse::<u64>()
+        value
+            .parse::<u64>()
             .or_else(|_| value.parse::<f64>().map(|f| f as u64))
-            .expect(&format!("Attribute {} should be numeric, got: {}", attr, value));
+            .expect(&format!(
+                "Attribute {} should be numeric, got: {}",
+                attr, value
+            ));
     }
 
     /// Test: Verify all numeric attributes are actually numeric

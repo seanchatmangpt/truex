@@ -122,7 +122,11 @@ mod tests {
 
     #[test]
     fn test_serde_roundtrip() {
-        let outcomes = [HookOutcome::Admit, HookOutcome::Refuse, HookOutcome::Partial];
+        let outcomes = [
+            HookOutcome::Admit,
+            HookOutcome::Refuse,
+            HookOutcome::Partial,
+        ];
         for outcome in &outcomes {
             let json = serde_json::to_string(outcome).expect("serialize failed");
             let deserialized: HookOutcome =

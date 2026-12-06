@@ -1,7 +1,7 @@
 use colored::*;
-use truex_kernel_cli::io::Io;
 use std::path::Path;
 use std::process::Command;
+use truex_kernel_cli::io::Io;
 
 pub fn run(verbose: bool) -> anyhow::Result<()> {
     let io = Io::new(verbose);

@@ -1,12 +1,12 @@
 use anyhow::{Context, Result};
 use colored::Colorize;
-use truex_kernel_cli::io::{Io, Table};
 use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
 use truex_kernel::simd_token_replay;
 use truex_kernel::state::delete_object;
 use truex_kernel::xes_format::load_eventlog_from_xes;
+use truex_kernel_cli::io::{Io, Table};
 
 pub fn run(input: PathBuf, activity_key: String) -> Result<()> {
     let io = Io::new(false);

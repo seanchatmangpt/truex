@@ -15,7 +15,7 @@
 
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Deserializer, Serialize};
-use std::collections::{HashMap, BTreeMap};
+use std::collections::{BTreeMap, HashMap};
 
 /// Parse an ISO 8601 / RFC 3339 timestamp string into milliseconds since Unix epoch.
 ///
@@ -273,7 +273,7 @@ fn convert_attribute_value(val: truex_kernel_types::AttributeValue) -> Option<At
                 }
             }
             Some(AttributeValue::List(list))
-        },
+        }
         truex_kernel_types::AttributeValue::Container(c) => {
             let mut map = HashMap::new();
             for attr in c {
@@ -282,7 +282,7 @@ fn convert_attribute_value(val: truex_kernel_types::AttributeValue) -> Option<At
                 }
             }
             Some(AttributeValue::Container(map))
-        },
+        }
         truex_kernel_types::AttributeValue::None() => None,
     }
 }
@@ -707,10 +707,20 @@ pub struct OCELObject {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OCEL {
     /// List of all event types (activities) in the log.
-    #[serde(rename = "eventTypes", alias = "event_types", default, deserialize_with = "deserialize_ocel_type_names")]
+    #[serde(
+        rename = "eventTypes",
+        alias = "event_types",
+        default,
+        deserialize_with = "deserialize_ocel_type_names"
+    )]
     pub event_types: Vec<String>,
     /// List of all object types in the log.
-    #[serde(rename = "objectTypes", alias = "object_types", default, deserialize_with = "deserialize_ocel_type_names")]
+    #[serde(
+        rename = "objectTypes",
+        alias = "object_types",
+        default,
+        deserialize_with = "deserialize_ocel_type_names"
+    )]
     pub object_types: Vec<String>,
     /// All events in the log.
     #[serde(default)]

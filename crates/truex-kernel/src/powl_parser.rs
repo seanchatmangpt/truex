@@ -309,7 +309,9 @@ fn parse_choice_graph_node_spec(
         let inner = rest
             .strip_suffix(')')
             .ok_or_else(|| format!("Activity(...) missing ')': '{}'", s))?;
-        return Ok(truex_kernel_types::ChoiceGraphNode::Activity(inner.trim().to_string()));
+        return Ok(truex_kernel_types::ChoiceGraphNode::Activity(
+            inner.trim().to_string(),
+        ));
     }
     // Fallback: parse as nested POWL sub-model.
     let sub_idx = parse_powl_model_string(s, arena).map_err(|e| e.to_string())?;

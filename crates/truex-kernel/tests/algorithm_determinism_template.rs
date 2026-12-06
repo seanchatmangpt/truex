@@ -65,11 +65,7 @@ fn make_simple_test_log() -> models::EventLog {
     {
         let mut trace = models::Trace {
             attributes: Default::default(),
-            events: vec![
-                make_event("A", 1),
-                make_event("B", 2),
-                make_event("C", 3),
-            ],
+            events: vec![make_event("A", 1), make_event("B", 2), make_event("C", 3)],
         };
         log.traces.push(trace);
     }
@@ -78,11 +74,7 @@ fn make_simple_test_log() -> models::EventLog {
     {
         let mut trace = models::Trace {
             attributes: Default::default(),
-            events: vec![
-                make_event("A", 4),
-                make_event("B", 5),
-                make_event("D", 6),
-            ],
+            events: vec![make_event("A", 4), make_event("B", 5), make_event("D", 6)],
         };
         log.traces.push(trace);
     }
@@ -91,11 +83,7 @@ fn make_simple_test_log() -> models::EventLog {
     {
         let mut trace = models::Trace {
             attributes: Default::default(),
-            events: vec![
-                make_event("A", 7),
-                make_event("C", 8),
-                make_event("D", 9),
-            ],
+            events: vec![make_event("A", 7), make_event("C", 8), make_event("D", 9)],
         };
         log.traces.push(trace);
     }
@@ -180,10 +168,12 @@ fn test_heuristic_miner_is_deterministic() {
 #[test]
 fn test_genetic_algorithm_is_deterministic() {
     let log = make_simple_test_log();
-    let (dfg1, fitness1) = genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10)
-        .expect("genetic_algorithm failed");
-    let (dfg2, fitness2) = genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10)
-        .expect("genetic_algorithm failed on second run");
+    let (dfg1, fitness1) =
+        genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10)
+            .expect("genetic_algorithm failed");
+    let (dfg2, fitness2) =
+        genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10)
+            .expect("genetic_algorithm failed on second run");
 
     let h1 = hash_dfg(&dfg1);
     let h2 = hash_dfg(&dfg2);
@@ -202,10 +192,12 @@ fn test_genetic_algorithm_is_deterministic() {
 #[test]
 fn test_pso_is_deterministic() {
     let log = make_simple_test_log();
-    let (dfg1, fitness1) = genetic_discovery::discover_pso_algorithm_from_log(&log, "concept:name", 15, 10)
-        .expect("pso failed");
-    let (dfg2, fitness2) = genetic_discovery::discover_pso_algorithm_from_log(&log, "concept:name", 15, 10)
-        .expect("pso failed on second run");
+    let (dfg1, fitness1) =
+        genetic_discovery::discover_pso_algorithm_from_log(&log, "concept:name", 15, 10)
+            .expect("pso failed");
+    let (dfg2, fitness2) =
+        genetic_discovery::discover_pso_algorithm_from_log(&log, "concept:name", 15, 10)
+            .expect("pso failed on second run");
 
     let h1 = hash_dfg(&dfg1);
     let h2 = hash_dfg(&dfg2);
@@ -222,10 +214,12 @@ fn test_pso_is_deterministic() {
 #[test]
 fn test_aco_is_deterministic() {
     let log = make_simple_test_log();
-    let (dfg1, fitness1) = genetic_discovery::discover_aco_algorithm_from_log(&log, "concept:name", 15, 10)
-        .expect("aco failed");
-    let (dfg2, fitness2) = genetic_discovery::discover_aco_algorithm_from_log(&log, "concept:name", 15, 10)
-        .expect("aco failed on second run");
+    let (dfg1, fitness1) =
+        genetic_discovery::discover_aco_algorithm_from_log(&log, "concept:name", 15, 10)
+            .expect("aco failed");
+    let (dfg2, fitness2) =
+        genetic_discovery::discover_aco_algorithm_from_log(&log, "concept:name", 15, 10)
+            .expect("aco failed on second run");
 
     let h1 = hash_dfg(&dfg1);
     let h2 = hash_dfg(&dfg2);
@@ -236,8 +230,10 @@ fn test_aco_is_deterministic() {
 #[test]
 fn test_simulated_annealing_is_deterministic() {
     let log = make_simple_test_log();
-    let (dfg1, _fitness1) = more_discovery::discover_simulated_annealing_from_log(&log, "concept:name", 50.0, 20.0);
-    let (dfg2, _fitness2) = more_discovery::discover_simulated_annealing_from_log(&log, "concept:name", 50.0, 20.0);
+    let (dfg1, _fitness1) =
+        more_discovery::discover_simulated_annealing_from_log(&log, "concept:name", 50.0, 20.0);
+    let (dfg2, _fitness2) =
+        more_discovery::discover_simulated_annealing_from_log(&log, "concept:name", 50.0, 20.0);
 
     let h1 = hash_dfg(&dfg1);
     let h2 = hash_dfg(&dfg2);
@@ -245,7 +241,7 @@ fn test_simulated_annealing_is_deterministic() {
     assert_deterministic("simulated_annealing", &h1, &h2);
 }
 
-/* 
+/*
 #[test]
 fn test_astar_is_deterministic() {
     let log = make_simple_test_log();
@@ -316,24 +312,38 @@ fn test_all_determinism_batch() {
     println!("\n=== Algorithm Determinism Batch Test ===\n");
 
     let tests: Vec<(&str, Box<dyn Fn() -> bool>)> = vec![
-        ("dfg", Box::new(|| {
-            let log = make_simple_test_log();
-            let h1 = hash_dfg(&discovery::discover_dfg_from_log(&log, "concept:name"));
-            let h2 = hash_dfg(&discovery::discover_dfg_from_log(&log, "concept:name"));
-            h1 == h2
-        })),
-        ("genetic_algorithm", Box::new(|| {
-            let log = make_simple_test_log();
-            match (
-                genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10),
-                genetic_discovery::discover_genetic_algorithm_from_log(&log, "concept:name", 20, 10),
-            ) {
-                (Some((dfg1, _)), Some((dfg2, _))) => {
-                    hash_dfg(&dfg1) == hash_dfg(&dfg2)
+        (
+            "dfg",
+            Box::new(|| {
+                let log = make_simple_test_log();
+                let h1 = hash_dfg(&discovery::discover_dfg_from_log(&log, "concept:name"));
+                let h2 = hash_dfg(&discovery::discover_dfg_from_log(&log, "concept:name"));
+                h1 == h2
+            }),
+        ),
+        (
+            "genetic_algorithm",
+            Box::new(|| {
+                let log = make_simple_test_log();
+                match (
+                    genetic_discovery::discover_genetic_algorithm_from_log(
+                        &log,
+                        "concept:name",
+                        20,
+                        10,
+                    ),
+                    genetic_discovery::discover_genetic_algorithm_from_log(
+                        &log,
+                        "concept:name",
+                        20,
+                        10,
+                    ),
+                ) {
+                    (Some((dfg1, _)), Some((dfg2, _))) => hash_dfg(&dfg1) == hash_dfg(&dfg2),
+                    _ => false,
                 }
-                _ => false,
-            }
-        })),
+            }),
+        ),
     ];
 
     let mut passed = 0;
